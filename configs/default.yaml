@@ -1,0 +1,100 @@
+# =============================================================================
+# Waste Sorting System - Default Configuration
+# =============================================================================
+
+# --- Camera Settings (Intel RealSense) ---
+camera:
+  width: 640
+  height: 480
+  fps: 30
+  # Set to null/~ for hardware camera, or path to a .bag file for playback
+  bag_file: ~
+
+# --- SAM 2 Segmentation ---
+segmentation:
+  # Model checkpoint: "facebook/sam2-hiera-small", "facebook/sam2-hiera-base-plus",
+  # "facebook/sam2-hiera-large", "facebook/sam2-hiera-tiny"
+  model_id: "facebook/sam2-hiera-small"
+  device: "cuda"
+  # Points per side for automatic mask generation
+  points_per_side: 32
+  # Minimum mask area ratio to filter tiny noise masks
+  min_area_ratio: 0.001
+  # Maximum mask area ratio to filter background-sized masks
+  max_area_ratio: 0.25
+  # Predicted IoU threshold for mask quality
+  pred_iou_thresh: 0.86
+  # Stability score threshold
+  stability_score_thresh: 0.92
+
+# --- Depth Anything V2 ---
+depth_estimation:
+  # Model: "depth-anything/Depth-Anything-V2-Small",
+  # "depth-anything/Depth-Anything-V2-Base", "depth-anything/Depth-Anything-V2-Large"
+  model_id: "depth-anything/Depth-Anything-V2-Small"
+  device: "cuda"
+
+# --- Coordinate Transformation ---
+coordinate:
+  # Camera-to-robot transformation matrix (4x4 homogeneous)
+  # This should be calibrated for your specific setup
+  # Default is identity (camera frame = robot frame)
+  camera_to_robot:
+    - [1.0, 0.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0, 0.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+
+# --- Grasp Planning ---
+planning:
+  # Trash bin position in robot base frame [x, y, z] in mm
+  trash_bin_position: [200.0, 0.0, 50.0]
+  # Approach height above object (mm)
+  approach_height: 50.0
+  # Grasp height offset (mm) - how far above the object center to grasp
+  grasp_height_offset: 5.0
+  # Movement speed (0-100)
+  move_speed: 60
+  # Sorting order: "far_to_near" or "near_to_far"
+  sort_order: "far_to_near"
+
+# --- MQTT Communication ---
+mqtt:
+  broker_host: "localhost"
+  broker_port: 1883
+  # Topic for sending grasp commands from PC to robot
+  command_topic: "waste_sorting/commands"
+  # Topic for receiving status from robot
+  status_topic: "waste_sorting/status"
+  # Client IDs
+  pc_client_id: "waste_sorting_pc"
+  robot_client_id: "waste_sorting_robot"
+  # Keep alive interval (seconds)
+  keepalive: 60
+  # QoS level (0, 1, or 2)
+  qos: 1
+
+# --- MyCobot Robot ---
+robot:
+  # Serial port for MyCobot (set to null to use MQTT-only mode)
+  serial_port: ~
+  baud_rate: 115200
+  # Suction pump GPIO pins (M5 version)
+  pump_pin: 5        # G5 - pump motor
+  valve_pin: 2       # G2 - solenoid valve
+  # Home position joint angles (degrees)
+  home_angles: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  # Safe Z height for transit movements (mm)
+  safe_z: 200.0
+  # Movement mode: 0 = angular, 1 = linear
+  move_mode: 1
+
+# --- Pipeline ---
+pipeline:
+  # Whether to display visualization window
+  visualize: true
+  # Save debug frames to disk
+  save_frames: false
+  save_dir: "debug_frames"
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  log_level: "INFO"
